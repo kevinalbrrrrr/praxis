@@ -849,5 +849,10 @@ document.addEventListener("click", (e) => {
     console.error(e);
     main.innerHTML = h`<h1>Die App konnte nicht starten</h1><p>${e.message}</p>`.t;
   }
-  if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("sw.js").catch(() => {});
+  if ("serviceWorker" in navigator && window.isSecureContext) {
+    // Kommt ein Update an, laeuft sonst noch der alte Code im Speicher weiter: einmal neu laden.
+    const hatteAlten = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (hatteAlten) location.reload(); });
+    navigator.serviceWorker.register("sw.js").then((r) => r.update()).catch(() => {});
+  }
 })();

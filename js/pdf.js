@@ -32,7 +32,9 @@ function kopf(doc, firma, r) {
   doc.setFont("helvetica", "bold").setFontSize(12).setTextColor(30);
   doc.text(doc.splitTextToSize(firma.name, 105), RAND, 20);
   doc.setFont("helvetica", "normal").setFontSize(9).setTextColor(70);
-  const absender = [firma.strasse, firma.plz_ort, firma.telefon && `Tel: ${firma.telefon}`, firma.mobil && `Mobil: ${firma.mobil}`].filter(Boolean);
+  // Bei Einzelunternehmen gehoert der volle Name der Inhaberin zur Absenderangabe (§ 34a UStDV).
+  const inh = firma.inhaber && !String(firma.name).includes(firma.inhaber) && `Inh. ${firma.inhaber}`;
+  const absender = [inh, firma.strasse, firma.plz_ort, firma.telefon && `Tel: ${firma.telefon}`, firma.mobil && `Mobil: ${firma.mobil}`].filter(Boolean);
   doc.text(absender, BREITE - RAND, 20, { align: "right", lineHeightFactor: 1.35 });
 
   doc.setFontSize(7).setTextColor(110);
@@ -139,7 +141,7 @@ function rechnungZeichnen(doc, libs, { firma, rechnung: r, positionen }) {
   y += 11;
   doc.setFontSize(7.5).setTextColor(90);
   doc.text([firma.steuernr && `Steuernummer: ${firma.steuernr}`,
-    "Gemäß § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet (Kleinunternehmerregelung)."].filter(Boolean), RAND, y, { lineHeightFactor: 1.35 });
+    "Umsatzsteuerfrei aufgrund der Kleinunternehmerregelung gemäß § 19 UStG."].filter(Boolean), RAND, y, { lineHeightFactor: 1.35 });
   seitenzahlen(doc, start);
 }
 
@@ -193,7 +195,7 @@ export function stornoPdf(libs, { firma, rechnung: r, positionen }) {
   y += 14;
 
   doc.setFont("helvetica", "normal").setFontSize(8).setTextColor(70);
-  const hinweis = doc.splitTextToSize(`Hinweis gemäß GoBD / § 14 UStG: Diese Stornorechnung hebt die Rechnung Nr. ${r.rechnungsnr} vom ${datumDe(r.datum)} vollständig auf. Beide Dokumente (Originalrechnung und diese Stornorechnung) sind aufzubewahren. Gemäß § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet (Kleinunternehmerregelung).${firma.steuernr ? ` Steuernummer: ${firma.steuernr}.` : ""} Aufbewahrungsfrist: 10 Jahre.`, 180);
+  const hinweis = doc.splitTextToSize(`Hinweis gemäß GoBD / § 14 UStG: Diese Stornorechnung hebt die Rechnung Nr. ${r.rechnungsnr} vom ${datumDe(r.datum)} vollständig auf. Beide Dokumente (Originalrechnung und diese Stornorechnung) sind aufzubewahren. Umsatzsteuerfrei aufgrund der Kleinunternehmerregelung gemäß § 19 UStG.${firma.steuernr ? ` Steuernummer: ${firma.steuernr}.` : ""} Aufbewahrungsfrist: 10 Jahre.`, 180);
   doc.text(hinweis, RAND, y, { lineHeightFactor: 1.35 });
   y += hinweis.length * 3.8 + 18;
 
