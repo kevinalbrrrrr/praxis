@@ -232,7 +232,15 @@ export function bewohnerNeu(db, heim, b) {
 }
 
 // ---------- Ueberweisungs-QR (EPC/GiroCode), Feldfolge wie in der alten App ----------
+// Kurzer Verwendungszweck zum Abtippen: laufende Nummer ohne Jahr/Nullen + Nachname, z. B. "431 Muster".
+// Die Nummer zaehlt ueber die Jahre weiter, ist also allein schon eindeutig; der Name hilft beim Zuordnen.
+export function verwendungszweck(r) {
+  const m = String(r.rechnungsnr || "").match(/(\d+)\D*$/);
+  const nr = m ? String(Number(m[1])) : String(r.rechnungsnr || "");
+  return [nr, r.nachname].filter(Boolean).join(" ");
+}
+
 export function epcText(firma, rechnung) {
   return ["BCD", "002", "1", "SCT", firma.bic, firma.inhaber, String(firma.iban).replace(/\s/g, "").toUpperCase(),
-    `EUR${Number(rechnung.betrag).toFixed(2)}`, "", rechnung.rechnungsnr, ""].join("\n");
+    `EUR${Number(rechnung.betrag).toFixed(2)}`, "", verwendungszweck(rechnung), ""].join("\n");
 }
